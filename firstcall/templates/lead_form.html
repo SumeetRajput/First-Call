@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add lead' if mode == 'new' else 'Edit lead' }} &middot; FirstCall{% endblock %}
+
+{% block content %}
+
+<a class="backlink" href="{{ url_for('leads.dashboard') }}">&larr; Back to the queue</a>
+
+<form class="form" method="post">
+  <h1 class="form__head">{{ 'Add a lead' if mode == 'new' else 'Edit ' + lead.name }}</h1>
+  <p class="form__intro">Saving scores the lead against the seven criteria and files it into call order.</p>
+
+  <div class="field-row">
+    <label class="field">
+      <span>Contact name</span>
+      <input name="name" value="{{ lead.name or '' }}" required autofocus>
+    </label>
+    <label class="field">
+      <span>Company</span>
+      <input name="company" value="{{ lead.company or '' }}" required>
+    </label>
+  </div>
+
+  <div class="field-row">
+    <label class="field">
+      <span>Email</span>
+      <input type="email" name="email" value="{{ lead.email or '' }}" placeholder="name@company.com">
+    </label>
+    <label class="field">
+      <span>Industry</span>
+      <input name="industry" value="{{ lead.industry or '' }}" placeholder="Logistics, SaaS, agency...">
+    </label>
+  </div>
+
+  <div class="field-row">
+    <label class="field">
+      <span>Company size</span>
+      <select name="company_size">
+        <option value="">Select</option>
+        {% for size in sizes %}
+        <option value="{{ size }}" {{ 'selected' if lead.company_size == size }}>{{ size }} employees</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>Current expense tool</span>
+      <input name="current_tool" value="{{ lead.current_tool or '' }}" placeholder="None, Excel, or a competitor">
+    </label>
+  </div>
+
+  <div class="field-row">
+    <label class="field">
+      <span>Est. monthly card spend (USD)</span>
+      <input name="monthly_spend" inputmode="numeric" value="{{ lead.monthly_spend or '' }}" placeholder="22000">
+    </label>
+    <label class="field">
+      <span>Timeline to decide</span>
+      <select name="timeline">
+        <option value="">Select</option>
+        {% for option in timelines %}
+        <option value="{{ option }}" {{ 'selected' if lead.timeline == option }}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label class="field">
+    <span>Lead source</span>
+    <select name="source">
+      <option value="">Select</option>
+      {% for option in sources %}
+      <option value="{{ option }}" {{ 'selected' if lead.source == option }}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Notes <em>the field that moves the score most</em></span>
+    <textarea name="notes" rows="6" placeholder="What did they actually complain about? FX markups, manual reconciliation, slow reimbursements, no spend visibility across entities.">{{ lead.notes or '' }}</textarea>
+  </label>
+
+  <div class="form__actions">
+    <button class="btn btn--primary" type="submit">{{ 'Save and qualify' if mode == 'new' else 'Save and re-qualify' }}</button>
+    <a class="btn btn--quiet" href="{{ url_for('leads.dashboard') }}">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

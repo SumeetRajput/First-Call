@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.name }} &middot; FirstCall{% endblock %}
+
+{% block content %}
+
+<a class="backlink" href="{{ url_for('leads.dashboard') }}">&larr; Back to the queue</a>
+
+<article class="detail">
+
+  <header class="detail__head detail__head--{{ lead.band or 'unscored' }}">
+    <div>
+      <p class="detail__eyebrow">
+        {% if rank %}Position {{ '%02d' % rank }} of {{ '%02d' % queue_size }} in the call queue{% else %}Not yet in the queue{% endif %}
+      </p>
+      <h1 class="detail__name">{{ lead.name }}</h1>
+      <p class="detail__company">
+        {{ lead.company }}
+        {% if lead.email %}&middot; <a href="mailto:{{ lead.email }}">{{ lead.email }}</a>{% endif %}
+      </p>
+    </div>
+    <div class="detail__verdict">
+      <p class="detail__score">{{ lead.score if lead.score is not none else '--' }}<span>/100</span></p>
+      <p class="band band--{{ lead.band or 'unscored' }}">{{ (lead.band or 'unscored') | upper }}</p>
+    </div>
+  </header>
+
+  {% if lead.reasoning %}
+  <section class="verdict">
+    <p class="verdict__label">Why this score</p>
+    <p class="verdict__text">{{ lead.reasoning }}</p>
+    {% if lead.signals %}
+    <ul class="signals">
+      {% for signal in lead.signals %}<li>{{ signal }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if lead.next_action %}
+    <p class="verdict__action"><span>Next step</span>{{ lead.next_action }}</p>
+    {% endif %}
+    <p class="verdict__by">Scored by {{ lead.scored_by }} &middot; last updated {{ lead.updated_at }}</p>
+  </section>
+  {% endif %}
+
+  <section class="criteria">
+    <p class="criteria__label">The seven inputs</p>
+    <dl class="grid">
+      <div><dt>Company size</dt><dd>{{ lead.company_size or '&mdash;' | safe }}</dd></div>
+      <div><dt>Industry</dt><dd>{{ lead.industry or '&mdash;' | safe }}</dd></div>
+      <div><dt>Current expense tool</dt><dd>{{ lead.current_tool or 'None stated' }}</dd></div>
+      <div><dt>Est. monthly card spend</dt><dd>{{ lead.monthly_spend | money }}</dd></div>
+      <div><dt>Timeline to decide</dt><dd>{{ lead.timeline or '&mdash;' | safe }}</dd></div>
+      <div><dt>Lead source</dt><dd>{{ lead.source or '&mdash;' | safe }}</dd></div>
+    </dl>
+    <div class="notes">
+      <p class="notes__label">Notes</p>
+      <p class="notes__body">{{ lead.notes or 'No notes yet. This is the field that moves the score most.' }}</p>
+    </div>
+  </section>
+
+  <footer class="detail__actions">
+    <a class="btn btn--primary" href="{{ url_for('leads.edit_lead', lead_id=lead.id) }}">Edit lead</a>
+    <form method="post" action="{{ url_for('leads.requalify', lead_id=lead.id) }}">
+      <button class="btn" type="submit">Re-qualify</button>
+    </form>
+    <form method="post" action="{{ url_for('leads.remove_lead', lead_id=lead.id) }}"
+          onsubmit="return confirm('Remove {{ lead.name }} from the pipeline?');">
+      <button class="btn btn--quiet" type="submit">Remove</button>
+    </form>
+  </footer>
+
+</article>
+
+{% endblock %}

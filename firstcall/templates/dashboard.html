@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Call queue &middot; FirstCall{% endblock %}
+
+{% block content %}
+
+<section class="stats">
+  <div class="stat">
+    <p class="stat__label">Leads in pipeline</p>
+    <p class="stat__value">{{ stats.total }}</p>
+    <p class="stat__note">{{ stats.hot }} hot &middot; {{ stats.warm }} warm &middot; {{ stats.cold }} cold</p>
+  </div>
+  <div class="stat">
+    <p class="stat__label">Avg. fit score</p>
+    <p class="stat__value">{{ stats.avg_score }}<span class="stat__unit">/100</span></p>
+    <p class="stat__note">Mean of every scored lead</p>
+  </div>
+  <div class="stat">
+    <p class="stat__label">Est. monthly spend</p>
+    <p class="stat__value">{{ stats.pipeline_spend | money }}</p>
+    <p class="stat__note">{{ stats.hot_spend | money }} sits in hot leads</p>
+  </div>
+  <div class="stat stat--accent">
+    <p class="stat__label">Call first</p>
+    <p class="stat__value stat__value--name">
+      {% if leads and leads[0].score is not none %}{{ leads[0].name }}{% else %}&mdash;{% endif %}
+    </p>
+    <p class="stat__note">
+      {% if leads and leads[0].score is not none %}{{ leads[0].company }}, scored {{ leads[0].score }}{% else %}Add a lead to start the queue{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="controls">
+  <nav class="filters">
+    <a class="chip {{ 'chip--on' if not active_band }}" href="{{ url_for('leads.dashboard') }}">All</a>
+    <a class="chip chip--hot {{ 'chip--on' if active_band == 'hot' }}" href="{{ url_for('leads.dashboard', band='hot') }}">Hot</a>
+    <a class="chip chip--warm {{ 'chip--on' if active_band == 'warm' }}" href="{{ url_for('leads.dashboard', band='warm') }}">Warm</a>
+    <a class="chip chip--cold {{ 'chip--on' if active_band == 'cold' }}" href="{{ url_for('leads.dashboard', band='cold') }}">Cold</a>
+  </nav>
+  <form class="search" method="get" action="{{ url_for('leads.dashboard') }}">
+    {% if active_band %}<input type="hidden" name="band" value="{{ active_band }}">{% endif %}
+    <input type="search" name="q" value="{{ query }}" placeholder="Search name, company or notes" aria-label="Search leads">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</section>
+
+{% if leads %}
+<ol class="queue">
+  {% for lead in leads %}
+  <li class="row row--{{ lead.band or 'unscored' }}">
+    <a class="row__link" href="{{ url_for('leads.lead_detail', lead_id=lead.id) }}">
+      <span class="row__rank" aria-hidden="true">{{ '%02d' % loop.index }}</span>
+      <span class="row__who">
+        <span class="row__name">{{ lead.name }}</span>
+        <span class="row__company">{{ lead.company }}{% if lead.industry %} &middot; {{ lead.industry }}{% endif %}</span>
+        {% if lead.reasoning %}<span class="row__reason">{{ lead.reasoning }}</span>{% endif %}
+      </span>
+      <span class="row__meta">
+        <span class="row__spend">{{ lead.monthly_spend | money }}<em>/mo</em></span>
+        <span class="row__timeline">{{ lead.timeline or 'No timeline' }}</span>
+      </span>
+      <span class="row__verdict">
+        <span class="score">{{ lead.score if lead.score is not none else '--' }}</span>
+        <span class="band band--{{ lead.band or 'unscored' }}">{{ (lead.band or 'unscored') | upper }}</span>
+      </span>
+    </a>
+    {% if loop.first and lead.score is not none %}<span class="row__flag">Call first</span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="empty">
+  <p class="empty__head">The queue is empty.</p>
+  <p>Add your first lead and FirstCall will score it against the seven qualification criteria and drop it into call order.</p>
+  <a class="btn btn--primary" href="{{ url_for('leads.new_lead') }}">Add a lead</a>
+</div>
+{% endif %}
+
+{% endblock %}

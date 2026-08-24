@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}FirstCall{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <a class="wordmark" href="{{ url_for('leads.dashboard') }}">
+    <span class="wordmark__first">First</span><span class="wordmark__call">Call</span>
+  </a>
+  <p class="tagline">Know which lead to call first</p>
+  <div class="masthead__right">
+    <span class="engine" title="{{ 'Scoring with the Anthropic API' if ai_enabled else 'No API key found, using the built-in rule scorer' }}">
+      <span class="engine__dot {{ 'engine__dot--live' if ai_enabled else '' }}"></span>
+      {{ 'Claude scoring' if ai_enabled else 'Rule scoring' }}
+    </span>
+    <a class="btn btn--primary" href="{{ url_for('leads.new_lead') }}">Add lead</a>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+      {% for category, message in messages %}
+        <p class="flash flash--{{ category }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="shell">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>FirstCall v{{ app_version }}</span>
+  <span>Leads are stored locally in SQLite. Nothing leaves this machine except the qualification request.</span>
+</footer>
+
+</body>
+</html>
